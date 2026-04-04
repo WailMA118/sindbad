@@ -1,0 +1,77 @@
+<!-- Footer Sections (3 Columns) - Reusable Component -->
+ <style>
+  /* Footer Styles */
+    footer { background: var(--ocean-dk); color: rgba(255,255,255,0.60); text-align: center; padding: 28px 22px 22px; font-size: 13px; margin-top: 32px; }
+    footer a { color: var(--sky-mid); text-decoration: none; transition: .2s; }
+    footer a:hover { color: white; text-decoration: underline; }
+    .footer-contact { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .footer-contact-item { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; font-size: 13px; }
+    .footer-contact-item i { font-size: 15px; color: var(--sky-mid); }
+    .footer-contact-item a { color: var(--sky-mid); }
+    .footer-links { margin-bottom: 20px; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+    .footer-links a { font-weight: 500; font-size: 14px; }
+    .footer-copyright { border-top: 1px solid rgba(255,255,255,0.15); padding-top: 18px; }
+    .footer-sections { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; margin-bottom: 24px; }
+    .footer-section { text-align: left; min-width: 160px; }
+    .footer-section h5 { font-size: 15px; margin-bottom: 12px; color: white; }
+    .footer-section ul { list-style: none; padding: 0; margin: 0; }
+    .footer-section ul li { margin: 8px 0; }
+    .footer-section ul li a { color: var(--sky-mid); }
+    .footer-social { margin-bottom: 24px; }
+    .social-icons { display: flex; gap: 16px; justify-content: center; }
+    .social-icons a { color: var(--sky-mid); font-size: 20px; transition: .2s; }
+    .social-icons a:hover { color: white; }
+</style>
+
+
+<footer>
+  <!-- Social Media Section -->
+  <div class="footer-social">
+    <h6 style="color: white; font-weight: 600; margin-bottom: 12px;">Follow Us</h6>
+    <div class="social-icons">
+      <a href="#" title="Instagram"><i class="bi bi-instagram"></i></a>
+      <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+      <a href="#" title="Snapchat"><i class="bi bi-snapchat"></i></a>
+    </div>
+  </div>
+
+  <!-- Footer Sections (3 Columns) -->
+  <div class="footer-sections">
+    <!-- Contact -->
+    <div class="footer-section">
+      <h5>📞 Contact</h5>
+      <ul>
+        <li><a href="tel:+970123456789"><i class="bi bi-telephone"></i> +970 (123) 456-789</a></li>
+        <li><a href="mailto:info@palestinetourism.com"><i class="bi bi-envelope"></i> info@palestinetourism.com</a></li>
+        <li><a href="#"><i class="bi bi-geo-alt"></i> Palestine · Holy Land</a></li>
+      </ul>
+    </div>
+
+    <!-- About -->
+    <div class="footer-section">
+      <h5>ℹ️ About</h5>
+      <ul>
+        <li><a href="#">Our Team</a></li>
+        <li><a href="#">Our Mission</a></li>
+        <li><a href="#">Our Journey</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+
+    <!-- Help -->
+    <div class="footer-section">
+      <h5>🆘 Help</h5>
+      <ul>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact Support</a></li>
+        <li><a href="#">Booking Help</a></li>
+        <li><a href="#">Report an Issue</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="footer-copyright">
+    <p>© 2025 Palestine Tourism · Built with ❤️ for the Holy Land &nbsp;|&nbsp; <a href="#">Privacy</a> · <a href="#">Terms</a></p>
+  </div>
+</footer>

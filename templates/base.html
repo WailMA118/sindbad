@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Falasteen Travel — Discover Palestine{% endblock %}</title>
+
+    <!-- Local Bootstrap CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap/css/bootstrap.css') }}">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ═══════════════════════════════════════════
+           CSS VARIABLES
+        ═══════════════════════════════════════════ */
+        :root {
+            --ocean:      #1a6b9a;
+            --ocean-dk:   #0d4a6e;
+            --ocean-lt:   #2a93ba;
+            --sky:        #e8f4fd;
+            --sky-mid:    #b8ddf5;
+            --accent:     #c8973a;
+            --accent-lt:  #e8b55a;
+            --olive:      #4a6741;
+            --sand:       #f5efe6;
+            --text:       #1a3a52;
+            --muted:      #6b90aa;
+            --white:      #ffffff;
+            --border:     rgba(13,74,110,0.14);
+            --shadow:     0 4px 20px rgba(13,74,110,0.12);
+            --shadow-md:  0 8px 32px rgba(13,74,110,0.16);
+            --radius:     12px;
+            --radius-sm:  8px;
+            --radius-lg:  20px;
+            --nav-h:      68px;
+            --trans:      0.25s ease;
+            --font-body:  'Poppins', sans-serif;
+            --font-disp:  'Playfair Display', Georgia, serif;
+        }
+
+        /* ═══════════════════════════════════════════
+           RESET & BASE
+        ═══════════════════════════════════════════ */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--text);
+            background: var(--white);
+            line-height: 1.65;
+            font-size: 15px;
+            padding-top: var(--nav-h);
+        }
+
+        h1,h2,h3,h4,h5,h6 { font-family: var(--font-body); line-height: 1.25; }
+        a { color: var(--ocean); text-decoration: none; transition: color var(--trans); }
+        a:hover { color: var(--ocean-dk); }
+        img { max-width: 100%; }
+
+        /* ═══════════════════════════════════════════
+           NAVBAR
+        ═══════════════════════════════════════════ */
+        .navbar {
+            height: var(--nav-h);
+            background: rgba(255,255,255,0.97) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(13,74,110,0.08);
+            padding: 0;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1050;
+            transition: box-shadow var(--trans);
+        }
+
+        .navbar.scrolled { box-shadow: var(--shadow); }
+
+        /* Brand */
+        .navbar-brand {
+            display: flex; align-items: center; gap: 10px;
+            font-family: var(--font-body);
+            font-size: 1.2rem; font-weight: 700;
+            color: var(--ocean-dk) !important;
+        }
+
+        .navbar-brand .brand-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--ocean-dk), var(--ocean));
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1rem;
+            box-shadow: 0 3px 10px rgba(13,74,110,0.3);
+            flex-shrink: 0;
+        }
+
+        .navbar-brand .brand-name span { color: var(--accent); }
+
+        .navbar-brand .brand-tagline {
+            font-size: 0.58rem; font-weight: 400;
+            color: var(--muted); letter-spacing: 0.08em;
+            text-transform: uppercase; display: block;
+            line-height: 1; margin-top: 2px;
+        }
+
+        /* Nav links */
+        .navbar-nav .nav-link {
+            font-weight: 500; font-size: 0.875rem;
+            color: var(--text) !important;
+            padding: 0.4rem 0.85rem !important;
+            border-radius: var(--radius-sm);
+            transition: all var(--trans);
+            position: relative;
+        }
+
+        /* underline effect — skip on dropdown toggles */
+        .navbar-nav .nav-link:not(.dropdown-toggle)::after {
+            content: '';
+            position: absolute;
+            bottom: 2px; left: 50%; right: 50%;
+            height: 2px;
+            background: var(--ocean); border-radius: 2px;
+            transition: left var(--trans), right var(--trans);
+        }
+
+        .navbar-nav .nav-link:not(.dropdown-toggle):hover::after,
+        .navbar-nav .nav-link:not(.dropdown-toggle).active::after {
+            left: 0.85rem; right: 0.85rem;
+        }
+
+        .navbar-nav .nav-link:hover { color: var(--ocean) !important; background: var(--sky); }
+        .navbar-nav .nav-link.active { color: var(--ocean) !important; }
+
+        /* Dropdown */
+        .dropdown-menu {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            padding: 0.5rem; min-width: 200px;
+            animation: dropIn 0.2s ease;
+        }
+
+        @keyframes dropIn {
+            from { opacity:0; transform:translateY(-8px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .dropdown-item {
+            font-size: 0.86rem; font-weight: 500;
+            color: var(--text);
+            border-radius: var(--radius-sm);
+            padding: 0.48rem 0.85rem;
+            display: flex; align-items: center; gap: 8px;
+            transition: all var(--trans);
+        }
+        .dropdown-item:hover { background: var(--sky); color: var(--ocean); }
+        .dropdown-item i { font-size: 0.95rem; color: var(--ocean); width: 18px; text-align: center; }
+        .dropdown-divider { border-color: var(--border); margin: 0.35rem 0; }
+
+        /* Auth buttons */
+        .btn-nav-login {
+            font-size: 0.86rem; font-weight: 600;
+            color: var(--ocean) !important;
+            border: 2px solid var(--ocean); border-radius: 50px;
+            padding: 0.38rem 1.15rem; background: transparent;
+            transition: all var(--trans); cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-nav-login:hover {
+            background: var(--ocean); color: white !important;
+            box-shadow: 0 4px 14px rgba(13,74,110,0.28);
+        }
+
+        .btn-nav-register {
+            font-size: 0.86rem; font-weight: 600;
+            color: white !important;
+            border: 2px solid var(--ocean); border-radius: 50px;
+            padding: 0.38rem 1.15rem;
+            background: linear-gradient(135deg, var(--ocean-dk), var(--ocean));
+            transition: all var(--trans); cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 3px 10px rgba(13,74,110,0.22);
+        }
+        .btn-nav-register:hover {
+            background: linear-gradient(135deg, var(--ocean), var(--ocean-lt));
+            box-shadow: 0 5px 18px rgba(13,74,110,0.35);
+            transform: translateY(-1px);
+        }
+
+        /* User dropdown toggle */
+        .nav-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--ocean-dk), var(--ocean-lt));
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.8rem;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(13,74,110,0.22);
+            flex-shrink: 0;
+        }
+
+        .nav-user-toggle {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--sky); border: 1px solid var(--border);
+            border-radius: 50px; padding: 4px 12px 4px 4px;
+            cursor: pointer; transition: all var(--trans);
+        }
+        .nav-user-toggle:hover { background: var(--sky-mid); box-shadow: var(--shadow); }
+        .nav-user-toggle .user-name { font-size: 0.83rem; font-weight: 600; color: var(--text); }
+
+        /* Toggler */
+        .navbar-toggler { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 9px; }
+        .navbar-toggler:focus { box-shadow: none; }
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(13,74,110,0.85)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        /* Search */
+        .nav-search-wrap { position: relative; }
+        .nav-search-wrap input {
+            background: var(--sky); border: 1px solid var(--border);
+            border-radius: 50px; padding: 0.38rem 1rem 0.38rem 2.4rem;
+            font-size: 0.83rem; color: var(--text);
+            width: 190px; transition: all var(--trans);
+            font-family: var(--font-body);
+        }
+        .nav-search-wrap input:focus {
+            outline: none; box-shadow: 0 0 0 3px rgba(13,74,110,0.1);
+            border-color: var(--ocean); width: 230px; background: white;
+        }
+        .nav-search-wrap .search-icon {
+            position: absolute; left: 10px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted); font-size: 0.9rem; pointer-events: none;
+        }
+
+        /* ═══════════════════════════════════════════
+           MAIN & PAGE HEADER
+        ═══════════════════════════════════════════ */
+        main { min-height: calc(100vh - var(--nav-h) - 380px); }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--ocean-dk) 0%, var(--ocean) 60%, var(--ocean-lt) 100%);
+            padding: 3.5rem 0 3rem;
+            position: relative; overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .page-header .page-title {
+            font-family: var(--font-disp);
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 700; color: white; margin: 0;
+        }
+        .page-header .page-subtitle { color: rgba(255,255,255,0.75); font-size:1rem; margin-top:0.4rem; }
+        .page-header .breadcrumb { margin:0; padding:0; background:transparent; }
+        .page-header .breadcrumb-item,
+        .page-header .breadcrumb-item a { color: rgba(255,255,255,0.7); font-size:0.83rem; }
+        .page-header .breadcrumb-item.active { color:white; }
+        .page-header .breadcrumb-item + .breadcrumb-item::before { color:rgba(255,255,255,0.4); }
+
+        /* ═══════════════════════════════════════════
+           FOOTER
+        ═══════════════════════════════════════════ */
+        footer {
+            background: #0d2233;
+            color: rgba(255,255,255,0.75);
+            padding-top: 4rem;
+            position: relative; overflow: hidden;
+        }
+        footer::before {
+            content: '';
+            position: absolute; top:0; left:0; right:0; height:4px;
+            background: linear-gradient(90deg, var(--ocean-dk), var(--ocean), var(--accent), var(--ocean-lt));
+        }
+        footer .footer-brand {
+            font-size: 1.35rem; font-weight: 700; color: white;
+            display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem;
+        }
+        footer .footer-brand .brand-icon {
+            width:38px; height:38px;
+            background: linear-gradient(135deg, var(--ocean-dk), var(--ocean));
+            border-radius:9px; display:flex; align-items:center; justify-content:center;
+            color:white; font-size:1rem;
+        }
+        footer .footer-desc { font-size:0.875rem; line-height:1.7; color:rgba(255,255,255,0.5); max-width:280px; }
+        footer .footer-heading {
+            font-size:0.68rem; font-weight:700; letter-spacing:0.12em;
+            text-transform:uppercase; color:rgba(255,255,255,0.38); margin-bottom:1.1rem;
+        }
+        footer .footer-links { list-style:none; padding:0; margin:0; }
+        footer .footer-links li { margin-bottom:0.55rem; }
+        footer .footer-links a {
+            color:rgba(255,255,255,0.62); font-size:0.875rem;
+            display:flex; align-items:center; gap:7px; transition:all var(--trans);
+        }
+        footer .footer-links a:hover { color:var(--accent-lt); gap:10px; }
+        footer .footer-links a i { font-size:0.78rem; color:var(--ocean); }
+
+        .footer-socials { display:flex; gap:9px; margin-top:1rem; }
+        .footer-socials a {
+            width:36px; height:36px; border-radius:9px;
+            background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1);
+            display:flex; align-items:center; justify-content:center;
+            color:rgba(255,255,255,0.62); font-size:0.95rem; transition:all var(--trans);
+        }
+        .footer-socials a:hover {
+            background:var(--ocean); border-color:var(--ocean); color:white;
+            transform:translateY(-2px); box-shadow:0 5px 14px rgba(13,74,110,0.4);
+        }
+
+        .footer-newsletter .input-group {
+            background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12);
+            border-radius:var(--radius); overflow:hidden;
+        }
+        .footer-newsletter input {
+            background:transparent; border:none; color:white;
+            font-size:0.85rem; padding:0.65rem 1rem; font-family:var(--font-body);
+        }
+        .footer-newsletter input::placeholder { color:rgba(255,255,255,0.32); }
+        .footer-newsletter input:focus { outline:none; box-shadow:none; background:transparent; color:white; }
+        .footer-newsletter .btn-subscribe {
+            background:var(--ocean); border:none; color:white;
+            font-size:0.82rem; font-weight:600; padding:0 1rem;
+            transition:all var(--trans); font-family:var(--font-body);
+        }
+        .footer-newsletter .btn-subscribe:hover { background:var(--ocean-lt); }
+
+        .footer-contact-item { display:flex; align-items:flex-start; gap:10px; margin-bottom:0.7rem; font-size:0.875rem; }
+        .footer-contact-item i { color:var(--ocean); font-size:1rem; margin-top:2px; flex-shrink:0; }
+        .footer-contact-item span { color:rgba(255,255,255,0.62); }
+
+        .footer-bottom { border-top:1px solid rgba(255,255,255,0.08); margin-top:3rem; padding:1.25rem 0; }
+        .footer-bottom p { font-size:0.82rem; color:rgba(255,255,255,0.38); margin:0; }
+        .footer-bottom a { color:rgba(255,255,255,0.5); font-size:0.82rem; transition:color var(--trans); }
+        .footer-bottom a:hover { color:var(--accent-lt); }
+        .footer-bottom .sep { color:rgba(255,255,255,0.18); margin:0 0.4rem; }
+
+        /* ═══════════════════════════════════════════
+           AUTH MODALS
+        ═══════════════════════════════════════════ */
+        .modal-header {
+            background: linear-gradient(135deg, var(--ocean-dk), var(--ocean));
+            border:none; padding:22px 24px 18px;
+        }
+        .modal-title { color:white; font-weight:600; font-size:18px; }
+        .modal-header .btn-close { filter:brightness(10); opacity:.7; }
+        .modal-body { padding:24px; }
+        .modal-content { border:none; border-radius:var(--radius); overflow:hidden; box-shadow:0 20px 60px rgba(13,74,110,0.22); }
+
+        .form-label { font-size:13px; font-weight:600; color:var(--ocean-dk); margin-bottom:5px; }
+        .form-control {
+            border:1.5px solid #c8e0f0; border-radius:var(--radius-sm);
+            font-size:14px; padding:10px 14px;
+            background:#f6fbff; transition:var(--trans); font-family:var(--font-body);
+        }
+        .form-control:focus {
+            border-color:var(--ocean); box-shadow:0 0 0 3px rgba(13,74,110,0.1); background:white;
+        }
+
+        .input-wrap { position:relative; }
+        .input-wrap i.ico {
+            position:absolute; left:12px; top:50%; transform:translateY(-50%);
+            color:var(--muted); font-size:15px; pointer-events:none;
+        }
+        .input-wrap .form-control { padding-left:38px; }
+        .input-wrap .eye {
+            position:absolute; right:12px; top:50%; transform:translateY(-50%);
+            background:none; border:none; color:var(--muted); cursor:pointer; padding:0; font-size:15px;
+        }
+        .input-wrap .eye:hover { color:var(--ocean); }
+
+        .btn-submit {
+            width:100%; padding:12px;
+            background:linear-gradient(135deg, var(--ocean-dk), var(--ocean));
+            color:white; border:none; border-radius:var(--radius-sm);
+            font-size:15px; font-weight:600; cursor:pointer; transition:var(--trans);
+            display:flex; align-items:center; justify-content:center; gap:8px;
+            font-family:var(--font-body);
+        }
+        .btn-submit:hover:not(:disabled) { transform:translateY(-1px); box-shadow:0 4px 16px rgba(13,74,110,0.32); }
+        .btn-submit:disabled { opacity:.65; cursor:not-allowed; }
+
+        .m-alert { padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:16px; display:none; }
+        .a-err { background:#fff0f0; border:1px solid #fccaca; color:#c0392b; }
+        .a-ok  { background:#f0fff8; border:1px solid #a8e6c3; color:#1a7a45; }
+
+        .foot-link { text-align:center; margin-top:16px; font-size:13px; color:var(--muted); }
+        .foot-link a { color:var(--ocean); font-weight:500; text-decoration:none; }
+        .foot-link a:hover { text-decoration:underline; }
+
+        .spinner {
+            width:16px; height:16px;
+            border:2px solid rgba(255,255,255,.35);
+            border-top-color:white; border-radius:50%;
+            animation:spin .6s linear infinite; display:none;
+        }
+        @keyframes spin { to { transform:rotate(360deg); } }
+
+        .otp-wrap { display:flex; gap:8px; justify-content:center; margin:6px 0 18px; }
+        .otp-wrap input {
+            width:42px; height:50px; text-align:center;
+            font-size:20px; font-weight:700; color:var(--ocean-dk);
+            border:1.5px solid #c8e0f0; border-radius:var(--radius-sm);
+            background:#f6fbff; outline:none; transition:var(--trans); font-family:var(--font-body);
+        }
+        .otp-wrap input:focus { border-color:var(--ocean); box-shadow:0 0 0 3px rgba(13,74,110,0.1); }
+
+        .step-dots { display:flex; gap:6px; justify-content:center; margin-bottom:20px; }
+        .sdot { width:8px; height:8px; border-radius:4px; background:#c8e0f0; transition:var(--trans); }
+        .sdot.on { background:var(--ocean); width:22px; }
+
+        .verify-box { text-align:center; padding:8px 0; }
+        .verify-box .big-ic { font-size:48px; margin-bottom:12px; }
+        .verify-box h5 { font-size:18px; font-weight:600; color:var(--ocean-dk); margin-bottom:8px; }
+        .verify-box p  { font-size:13.5px; color:var(--muted); line-height:1.7; }
+
+        /* ═══════════════════════════════════════════
+           FLASH TOASTS
+        ═══════════════════════════════════════════ */
+        .flash-container {
+            position:fixed; top:calc(var(--nav-h) + 12px); right:16px;
+            z-index:9999; display:flex; flex-direction:column; gap:8px; max-width:360px;
+        }
+        .flash-toast {
+            background:white; border-radius:var(--radius); box-shadow:var(--shadow-md);
+            padding:1rem 1.25rem; border-left:4px solid var(--ocean);
+            display:flex; align-items:flex-start; gap:10px; font-size:0.875rem;
+            animation:slideInRight 0.3s ease;
+        }
+        .flash-toast.success { border-color:#198754; }
+        .flash-toast.error   { border-color:#dc3545; }
+        .flash-toast.warning { border-color:var(--accent); }
+        @keyframes slideInRight {
+            from { opacity:0; transform:translateX(30px); }
+            to   { opacity:1; transform:translateX(0); }
+        }
+
+        /* ═══════════════════════════════════════════
+           SCROLL TO TOP
+        ═══════════════════════════════════════════ */
+        #scrollTop {
+            position:fixed; bottom:26px; right:26px;
+            width:42px; height:42px;
+            background:var(--ocean); color:white;
+            border:none; border-radius:var(--radius-sm);
+            display:none; align-items:center; justify-content:center;
+            font-size:1rem; cursor:pointer;
+            box-shadow:var(--shadow-md); transition:all var(--trans); z-index:999;
+        }
+        #scrollTop:hover { background:var(--ocean-dk); transform:translateY(-3px); }
+        #scrollTop.visible { display:flex; }
+
+        /* ═══════════════════════════════════════════
+           REUSABLE UTILITIES
+        ═══════════════════════════════════════════ */
+        .btn-primary-custom {
+            background:linear-gradient(135deg,var(--ocean-dk),var(--ocean));
+            color:white !important; border:none; border-radius:50px;
+            padding:0.62rem 1.75rem; font-weight:600; font-size:0.9rem;
+            font-family:var(--font-body); transition:all var(--trans);
+            box-shadow:0 4px 14px rgba(13,74,110,0.28);
+            display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+        }
+        .btn-primary-custom:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(13,74,110,0.38); }
+
+        .btn-accent-custom {
+            background:linear-gradient(135deg,var(--accent),var(--accent-lt));
+            color:white !important; border:none; border-radius:50px;
+            padding:0.62rem 1.75rem; font-weight:600; font-size:0.9rem;
+            font-family:var(--font-body); transition:all var(--trans);
+            box-shadow:0 4px 14px rgba(200,151,58,0.28);
+            display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+        }
+        .btn-accent-custom:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(200,151,58,0.38); }
+
+        .btn-outline-custom {
+            background:transparent; color:var(--ocean) !important;
+            border:2px solid var(--ocean); border-radius:50px;
+            padding:0.58rem 1.7rem; font-weight:600; font-size:0.9rem;
+            font-family:var(--font-body); transition:all var(--trans);
+            display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+        }
+        .btn-outline-custom:hover { background:var(--ocean); color:white !important; box-shadow:0 4px 14px rgba(13,74,110,0.28); }
+
+        .section-label {
+            font-size:0.7rem; font-weight:700; letter-spacing:0.15em;
+            text-transform:uppercase; color:var(--ocean);
+            display:inline-flex; align-items:center; gap:8px; margin-bottom:0.6rem;
+        }
+        .section-label::before,.section-label::after {
+            content:''; width:26px; height:2px; background:var(--ocean); border-radius:2px; opacity:0.5;
+        }
+
+        .section-title {
+            font-family:var(--font-disp);
+            font-size:clamp(1.6rem,3.5vw,2.4rem);
+            font-weight:700; color:var(--text); line-height:1.2;
+        }
+        .section-title span { color:var(--ocean); }
+        .section-subtitle { font-size:1rem; color:var(--muted); max-width:540px; line-height:1.7; }
+
+        .card-travel {
+            border:1px solid var(--border); border-radius:var(--radius-lg);
+            overflow:hidden; background:white; box-shadow:0 2px 12px rgba(13,74,110,0.08);
+            transition:all var(--trans);
+        }
+        .card-travel:hover { box-shadow:var(--shadow-md); transform:translateY(-4px); }
+        .card-travel .card-img-wrap { position:relative; overflow:hidden; height:200px; }
+        .card-travel .card-img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform 0.5s ease; }
+        .card-travel:hover .card-img-wrap img { transform:scale(1.06); }
+        .card-travel .card-badge {
+            position:absolute; top:12px; left:12px;
+            background:var(--ocean); color:white; font-size:0.72rem; font-weight:700;
+            letter-spacing:0.05em; text-transform:uppercase; border-radius:6px; padding:3px 9px;
+        }
+        .card-travel .card-badge-accent { background:var(--accent); }
+
+        .badge-primary-soft { background:rgba(13,74,110,0.1); color:var(--ocean-dk); font-weight:600; border-radius:6px; font-size:0.78rem; padding:4px 10px; }
+        .badge-accent-soft { background:rgba(200,151,58,0.12); color:#8a5f18; font-weight:600; border-radius:6px; font-size:0.78rem; padding:4px 10px; }
+        .star-rating { color:#f4b429; letter-spacing:1px; }
+
+        /* ═══════════════════════════════════════════
+           RESPONSIVE
+        ═══════════════════════════════════════════ */
+        @media (max-width:991.98px) {
+            .navbar-collapse {
+                background:white; border-radius:var(--radius);
+                box-shadow:var(--shadow-md); border:1px solid var(--border);
+                padding:1rem; margin-top:0.5rem;
+            }
+            .navbar-nav .nav-link:not(.dropdown-toggle)::after { display:none; }
+            .nav-search-wrap input,.nav-search-wrap input:focus { width:100%; }
+            .btn-nav-login,.btn-nav-register { width:100%; justify-content:center; }
+        }
+
+        @media (max-width:575.98px) {
+            :root { --nav-h:62px; }
+            .navbar-brand { font-size:1.05rem; }
+            .navbar-brand .brand-icon { width:34px; height:34px; font-size:0.9rem; }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     FLASH MESSAGES
+══════════════════════════════════════ -->
+<div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-toast {{ category }}">
+                <i class="bi bi-{% if category == 'success' %}check-circle-fill text-success{% elif category == 'error' %}x-circle-fill text-danger{% elif category == 'warning' %}exclamation-triangle-fill text-warning{% else %}info-circle-fill text-primary{% endif %}"></i>
+                <div class="fw-semibold text-dark flex-grow-1" style="font-size:0.86rem;">{{ message }}</div>
+                <button type="button" class="btn-close ms-auto" style="font-size:0.65rem;" onclick="this.closest('.flash-toast').remove()"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+
+<!-- ══════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg" id="mainNav">
+    <div class="container">
+
+        <a class="navbar-brand" href="/">
+            <div class="brand-icon"><i class="bi bi-compass"></i></div>
+            <div>
+                <div class="brand-name">Falasteen <span>Travel</span></div>
+                <span class="brand-tagline">Discover Palestine</span>
+            </div>
+        </a>
+
+        <button class="navbar-toggler ms-auto me-2" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navbarMain"
+                aria-controls="navbarMain" aria-expanded="false">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMain">
+
+            <div class="nav-search-wrap ms-lg-3 me-lg-2 my-2 my-lg-0 d-none d-lg-block">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" placeholder="Search destinations, tours…">
+            </div>
+
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                <li class="nav-item">
+                    <a class="nav-link {% block nav_home %}{% endblock %}" href="/">Home</a>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% block nav_destinations %}{% endblock %}"
+                       href="#" data-bs-toggle="dropdown" aria-expanded="false">Destinations</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/destinations"><i class="bi bi-geo-alt"></i> All Destinations</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-building"></i> Jerusalem (Al-Quds)</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-water"></i> Bethlehem</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-tree"></i> Hebron (Al-Khalil)</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-flower1"></i> Ramallah</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-tsunami"></i> Jericho</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-map"></i> Nablus</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% block nav_tours %}{% endblock %}"
+                       href="#" data-bs-toggle="dropdown" aria-expanded="false">Tours</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/tours"><i class="bi bi-collection"></i> All Tours</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-moon-stars"></i> Cultural & Heritage</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person-walking"></i> Hiking & Adventure</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-shop"></i> Food & Culinary</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-camera"></i> Photography Tours</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-building-check"></i> Religious Sites</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% block nav_hotels %}{% endblock %}" href="/hotels">Hotels</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% block nav_about %}{% endblock %}" href="/about">About</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {% block nav_contact %}{% endblock %}" href="/contact">Contact</a>
+                </li>
+
+            </ul>
+
+            <!-- Auth -->
+            <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 ms-lg-2 mt-2 mt-lg-0">
+
+                {% if current_user.is_authenticated %}
+                <div class="dropdown">
+                    <div class="nav-user-toggle dropdown-toggle"
+                         data-bs-toggle="dropdown" aria-expanded="false" role="button">
+                        <div class="nav-avatar">{{ current_user.name[0].upper() if current_user.name else 'U' }}</div>
+                        <span class="user-name d-none d-sm-inline">{{ current_user.name }}</span>
+                        <i class="bi bi-chevron-down" style="font-size:0.68rem;color:var(--muted);"></i>
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <div class="px-3 py-2 border-bottom mb-1">
+                                <div class="fw-semibold" style="font-size:0.875rem;">{{ current_user.name }}</div>
+                                <div class="text-muted" style="font-size:0.77rem;">{{ current_user.email }}</div>
+                            </div>
+                        </li>
+                        <li><a class="dropdown-item" href="/profile"><i class="bi bi-person"></i> My Profile</a></li>
+                        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-calendar2-check"></i> My Bookings</a></li>
+                        <li><a class="dropdown-item" href="/wishlist"><i class="bi bi-heart"></i> Wishlist</a></li>
+                        <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear"></i> Settings</a></li>
+                        {% if current_user.is_admin %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/admin"><i class="bi bi-shield-check"></i> Admin Panel</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="#" onclick="doLogout();return false;">
+                                <i class="bi bi-box-arrow-right text-danger"></i> Sign Out
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <button class="btn-nav-login" onclick="openM('loginModal')">
+                    <i class="bi bi-person"></i> Sign In
+                </button>
+                <button class="btn-nav-register" onclick="openM('registerModal')">
+                    <i class="bi bi-person-plus"></i> Register
+                </button>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════ -->
+<main id="mainContent">
+    {% block content %}{% endblock %}
+</main>
+
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer>
+    <div class="container">
+        <div class="row g-5">
+
+            <div class="col-lg-4 col-md-6">
+                <div class="footer-brand">
+                    <div class="brand-icon"><i class="bi bi-compass"></i></div>
+                    Falasteen Travel
+                </div>
+                <p class="footer-desc">
+                    Your gateway to discovering the timeless beauty, culture, and heritage of Palestine.
+                    Authentic experiences, curated with care.
+                </p>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                    <a href="#" aria-label="Twitter/X"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                    <a href="#" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-3 col-6">
+                <h6 class="footer-heading">Explore</h6>
+                <ul class="footer-links">
+                    <li><a href="/destinations"><i class="bi bi-chevron-right"></i> Destinations</a></li>
+                    <li><a href="/tours"><i class="bi bi-chevron-right"></i> Tours & Packages</a></li>
+                    <li><a href="/hotels"><i class="bi bi-chevron-right"></i> Hotels</a></li>
+                    <li><a href="#"><i class="bi bi-chevron-right"></i> Activities</a></li>
+                    <li><a href="#"><i class="bi bi-chevron-right"></i> Travel Guide</a></li>
+                    <li><a href="#"><i class="bi bi-chevron-right"></i> Blog</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-2 col-md-3 col-6">
+                <h6 class="footer-heading">Company</h6>
+                <ul class="footer-links">
+                    <li><a href="/about"><i class="bi bi-chevron-right"></i> About Us</a></li>
+                    <li><a href="#"><i class="bi bi-chevron-right"></i> Our Team</a></li>
+                    <li><a href="#"><i class="bi bi-chevron-right"></i> Careers</a></li>
+                    <li><a href="#"><i class="bi bi-chevron-right"></i> Press</a></li>
+                    <li><a href="/contact"><i class="bi bi-chevron-right"></i> Contact</a></li>
+                    <li><a href="#"><i class="bi bi-chevron-right"></i> Partners</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <h6 class="footer-heading">Stay Connected</h6>
+                <p style="font-size:0.83rem;color:rgba(255,255,255,0.45);margin-bottom:0.75rem;">
+                    Subscribe for travel tips, hidden gems, and exclusive deals.
+                </p>
+                <div class="footer-newsletter mb-4">
+                    <div class="input-group">
+                        <input type="email" placeholder="your@email.com">
+                        <button class="btn-subscribe" type="button">Subscribe</button>
+                    </div>
+                </div>
+                <h6 class="footer-heading mt-3">Contact Us</h6>
+                <div class="footer-contact-item">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <span>Al-Khalil (Hebron), West Bank, Palestine</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="bi bi-telephone-fill"></i>
+                    <span>+970 2 000 0000</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="bi bi-envelope-fill"></i>
+                    <span>hello@falasteetravel.ps</span>
+                </div>
+                <div class="footer-contact-item">
+                    <i class="bi bi-clock-fill"></i>
+                    <span>Sun–Thu: 8:00 AM – 6:00 PM</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+                <p>© 2025 Falasteen Travel. All rights reserved. Made with <i class="bi bi-heart-fill text-danger" style="font-size:0.72rem;"></i> for Palestine.</p>
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                    <a href="#">Privacy Policy</a><span class="sep">|</span>
+                    <a href="#">Terms of Service</a><span class="sep">|</span>
+                    <a href="#">Cookie Policy</a><span class="sep">|</span>
+                    <a href="#">Sitemap</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+<button id="scrollTop" aria-label="Scroll to top">
+    <i class="bi bi-arrow-up"></i>
+</button>
+
+
+<!-- ══════════════════════════════════════
+     ① LOGIN MODAL
+══════════════════════════════════════ -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-circle me-2"></i>Sign In</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="m-alert a-err" id="lErr"></div>
+                <div class="m-alert a-ok"  id="lOk"></div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-envelope ico"></i>
+                        <input type="email" class="form-control" id="lEmail" placeholder="you@example.com"/>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label class="form-label mb-0">Password</label>
+                        <a href="#" style="font-size:12px;color:var(--ocean);"
+                           onclick="sw('loginModal','forgotModal');return false;">Forgot?</a>
+                    </div>
+                    <div class="input-wrap mt-1">
+                        <i class="bi bi-lock ico"></i>
+                        <input type="password" class="form-control" id="lPw" placeholder="Your password"/>
+                        <button class="eye" type="button" onclick="eyeToggle('lPw',this)"><i class="bi bi-eye"></i></button>
+                    </div>
+                </div>
+                <button class="btn-submit" id="loginBtn" onclick="doLogin()">
+                    <span>Sign In</span><div class="spinner" id="lSpin"></div>
+                </button>
+                <div class="foot-link">No account? <a href="#" onclick="sw('loginModal','registerModal');return false;">Create one</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     ② REGISTER MODAL
+══════════════════════════════════════ -->
+<div class="modal fade" id="registerModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Create Account</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="m-alert a-err" id="rErr"></div>
+                <div class="m-alert a-ok"  id="rOk"></div>
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-person ico"></i>
+                        <input type="text" class="form-control" id="rName" placeholder="Your full name"/>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-envelope ico"></i>
+                        <input type="email" class="form-control" id="rEmail" placeholder="you@example.com"/>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-lock ico"></i>
+                        <input type="password" class="form-control" id="rPw" placeholder="Min. 8 characters"/>
+                        <button class="eye" type="button" onclick="eyeToggle('rPw',this)"><i class="bi bi-eye"></i></button>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Confirm Password</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-lock-fill ico"></i>
+                        <input type="password" class="form-control" id="rPw2" placeholder="Re-enter password"/>
+                        <button class="eye" type="button" onclick="eyeToggle('rPw2',this)"><i class="bi bi-eye"></i></button>
+                    </div>
+                </div>
+                <button class="btn-submit" id="regBtn" onclick="doRegister()">
+                    <span>Create Account</span><div class="spinner" id="rSpin"></div>
+                </button>
+                <div class="foot-link">Already have an account? <a href="#" onclick="sw('registerModal','loginModal');return false;">Sign in</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     ③ VERIFY EMAIL MODAL
+══════════════════════════════════════ -->
+<div class="modal fade" id="verifyModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Verify Your Email</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="verify-box">
+                    <div class="big-ic">📧</div>
+                    <h5>Check Your Inbox</h5>
+                    <p>We sent a verification link to your email. Click it to activate your account.</p>
+                    <p class="mt-2" style="font-size:12px;color:#e74c3c;">⚠️ Expires in 30 minutes.</p>
+                    <button class="btn-submit mt-3" data-bs-dismiss="modal"
+                            onclick="openM('loginModal')">Go to Sign In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     ④ FORGOT PASSWORD MODAL
+══════════════════════════════════════ -->
+<div class="modal fade" id="forgotModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="fTitle"><i class="bi bi-key me-2"></i>Reset Password</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="step-dots">
+                    <div class="sdot on" id="d1"></div>
+                    <div class="sdot"    id="d2"></div>
+                    <div class="sdot"    id="d3"></div>
+                </div>
+                <div class="m-alert a-err" id="fErr"></div>
+                <div class="m-alert a-ok"  id="fOk"></div>
+
+                <!-- Step 1 -->
+                <div id="fS1">
+                    <div class="mb-4">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-envelope ico"></i>
+                            <input type="email" class="form-control" id="fEmail" placeholder="your@email.com"/>
+                        </div>
+                    </div>
+                    <button class="btn-submit" id="fBtn1" onclick="doForgot()">
+                        <span>Send Reset Code</span><div class="spinner" id="fSpin1"></div>
+                    </button>
+                </div>
+
+                <!-- Step 2 -->
+                <div id="fS2" style="display:none">
+                    <p style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px;">
+                        Enter the 6-digit code sent to your email
+                    </p>
+                    <div class="otp-wrap">
+                        <input type="text" maxlength="1" class="otp" inputmode="numeric"/>
+                        <input type="text" maxlength="1" class="otp" inputmode="numeric"/>
+                        <input type="text" maxlength="1" class="otp" inputmode="numeric"/>
+                        <input type="text" maxlength="1" class="otp" inputmode="numeric"/>
+                        <input type="text" maxlength="1" class="otp" inputmode="numeric"/>
+                        <input type="text" maxlength="1" class="otp" inputmode="numeric"/>
+                    </div>
+                    <button class="btn-submit" onclick="goS3()"><span>Verify Code</span></button>
+                    <div class="foot-link mt-2"><a href="#" onclick="goS1();return false;">← Back</a></div>
+                </div>
+
+                <!-- Step 3 -->
+                <div id="fS3" style="display:none">
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-lock ico"></i>
+                            <input type="password" class="form-control" id="nPw" placeholder="Min. 8 characters"/>
+                            <button class="eye" type="button" onclick="eyeToggle('nPw',this)"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Confirm New Password</label>
+                        <div class="input-wrap">
+                            <i class="bi bi-lock-fill ico"></i>
+                            <input type="password" class="form-control" id="nPw2" placeholder="Re-enter new password"/>
+                            <button class="eye" type="button" onclick="eyeToggle('nPw2',this)"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <button class="btn-submit" id="fBtn3" onclick="doReset()">
+                        <span>Reset Password</span><div class="spinner" id="fSpin3"></div>
+                    </button>
+                </div>
+
+                <div class="foot-link mt-3">
+                    Remember it? <a href="#" onclick="sw('forgotModal','loginModal');return false;">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- jQuery (required for AJAX) -->
+<script src="{{ url_for('static', filename='bootstrap/jquery-3.7.1.min.js') }}"></script>
+<!-- Local Bootstrap JS -->
+<script src="{{ url_for('static', filename='bootstrap/js/bootstrap.bundle.js') }}"></script>
+
+<script>
+    /* ─── State ─── */
+    let _dest = null, _fEmail = '', _fCode = '';
+
+    /* ─── Modal helpers ─── */
+    const openM  = id => bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).show();
+    const closeM = id => { const m = bootstrap.Modal.getInstance(document.getElementById(id)); if(m) m.hide(); };
+    function sw(a,b) { closeM(a); setTimeout(()=>openM(b), 280); }
+
+    function showErr(id, msg) { $('#'+id).hide(); $('#'+id.replace('Ok','Err')).text(msg).show(); }
+    function showOk(id, msg)  { $('#'+id).hide(); $('#'+id.replace('Err','Ok')).text(msg).show(); }
+    function clearA(ids)      { ids.forEach(id => $('#'+id).hide()); }
+
+    function eyeToggle(inputId, btn) {
+        const inp = document.getElementById(inputId), ico = btn.querySelector('i');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        ico.className = inp.type === 'text' ? 'bi bi-eye-slash' : 'bi bi-eye';
+    }
+
+    function busy(btnId, spinId, on) {
+        $('#'+btnId).prop('disabled', on).find('span').toggle(!on);
+        $('#'+spinId).toggle(on);
+    }
+
+    /* ─── Login ─── */
+    function doLogin() {
+        clearA(['lErr','lOk']);
+        const email = $('#lEmail').val().trim(), pw = $('#lPw').val().trim();
+        if (!email || !pw) return showErr('lOk','Email and password are required.');
+        busy('loginBtn','lSpin',true);
+        $.ajax({
+            url:'/auth/login', method:'POST', contentType:'application/json',
+            data: JSON.stringify({email, password:pw}),
+            success(r) {
+                showOk('lErr','Welcome, '+r.user.name+'! Redirecting…');
+                setTimeout(()=>{
+                    window.location.href = _dest==='explore'    ? '/destination'
+                                         : _dest==='dashboard'  ? '/dashboard' : '/home';
+                }, 800);
+            },
+            error(x) { busy('loginBtn','lSpin',false); showErr('lOk', x.responseJSON?.error||'Login failed.'); }
+        });
+    }
+    $(document).on('keydown','#lEmail,#lPw', e=>{ if(e.key==='Enter') doLogin(); });
+
+    /* ─── Register ─── */
+    function doRegister() {
+        clearA(['rErr','rOk']);
+        const name=$('#rName').val().trim(), email=$('#rEmail').val().trim();
+        const pw=$('#rPw').val().trim(), pw2=$('#rPw2').val().trim();
+        if(!name||!email||!pw) return showErr('rOk','All fields are required.');
+        if(pw.length<8)        return showErr('rOk','Password must be at least 8 characters.');
+        if(pw!==pw2)           return showErr('rOk','Passwords do not match.');
+        busy('regBtn','rSpin',true);
+        $.ajax({
+            url:'/auth/register', method:'POST', contentType:'application/json',
+            data: JSON.stringify({name, email, password:pw}),
+            success() { busy('regBtn','rSpin',false); closeM('registerModal'); setTimeout(()=>openM('verifyModal'),300); },
+            error(x)  { busy('regBtn','rSpin',false); showErr('rOk', x.responseJSON?.error||'Registration failed.'); }
+        });
+    }
+    $(document).on('keydown','#rPw2', e=>{ if(e.key==='Enter') doRegister(); });
+
+    /* ─── Forgot step 1 ─── */
+    function doForgot() {
+        clearA(['fErr','fOk']);
+        const email = $('#fEmail').val().trim();
+        if(!email) return showErr('fOk','Please enter your email.');
+        busy('fBtn1','fSpin1',true);
+        $.ajax({
+            url:'/auth/forgot_password', method:'POST', contentType:'application/json',
+            data: JSON.stringify({email}),
+            success() { busy('fBtn1','fSpin1',false); _fEmail=email; goS2(); },
+            error()   { busy('fBtn1','fSpin1',false); showErr('fOk','Something went wrong. Try again.'); }
+        });
+    }
+
+    function goS1() {
+        $('#fS2,#fS3').hide(); $('#fS1').show();
+        $('#d1').addClass('on'); $('#d2,#d3').removeClass('on');
+        $('#fTitle').html('<i class="bi bi-key me-2"></i>Reset Password');
+        clearA(['fErr','fOk']); document.querySelectorAll('.otp').forEach(i=>i.value='');
+    }
+    function goS2() {
+        $('#fS1,#fS3').hide(); $('#fS2').show();
+        $('#d1,#d2').addClass('on'); $('#d3').removeClass('on');
+        $('#fTitle').html('<i class="bi bi-key me-2"></i>Enter Code');
+        clearA(['fErr','fOk']); setTimeout(()=>document.querySelector('.otp')?.focus(),100);
+    }
+    function goS3() {
+        const code = Array.from(document.querySelectorAll('.otp')).map(i=>i.value.trim()).join('');
+        if(code.length<6) return showErr('fOk','Please enter the complete 6-digit code.');
+        _fCode=code;
+        $('#fS1,#fS2').hide(); $('#fS3').show();
+        $('#d1,#d2,#d3').addClass('on');
+        $('#fTitle').html('<i class="bi bi-key me-2"></i>New Password');
+        clearA(['fErr','fOk']);
+    }
+
+    /* ─── Forgot step 3 ─── */
+    function doReset() {
+        clearA(['fErr','fOk']);
+        const pw=$('#nPw').val().trim(), pw2=$('#nPw2').val().trim();
+        if(!pw)        return showErr('fOk','Please enter a new password.');
+        if(pw.length<8)return showErr('fOk','Password must be at least 8 characters.');
+        if(pw!==pw2)   return showErr('fOk','Passwords do not match.');
+        busy('fBtn3','fSpin3',true);
+        $.ajax({
+            url:'/auth/reset_password', method:'POST', contentType:'application/json',
+            data: JSON.stringify({email:_fEmail, code:_fCode, password:pw}),
+            success() {
+                busy('fBtn3','fSpin3',false);
+                showOk('fErr','✅ Password reset! Redirecting to sign in…');
+                setTimeout(()=>{ closeM('forgotModal'); setTimeout(()=>{ goS1(); openM('loginModal'); },300); },1200);
+            },
+            error(x) { busy('fBtn3','fSpin3',false); showErr('fOk', x.responseJSON?.error||'Reset failed.'); }
+        });
+    }
+
+    /* ─── OTP auto-jump ─── */
+    document.querySelectorAll('.otp').forEach((inp,i,arr)=>{
+        inp.addEventListener('input',()=>{ inp.value=inp.value.replace(/\D/,''); if(inp.value&&i<arr.length-1) arr[i+1].focus(); });
+        inp.addEventListener('keydown',e=>{ if(e.key==='Backspace'&&!inp.value&&i>0) arr[i-1].focus(); });
+    });
+
+    /* ─── Logout ─── */
+    function doLogout() {
+        $.ajax({
+            url:'/auth/logout', method:'POST', contentType:'application/json',
+            complete() { window.location.href='/'; }
+        });
+    }
+
+    /* ─── Navbar scroll ─── */
+    const _nav = document.getElementById('mainNav');
+    const _scrollBtn = document.getElementById('scrollTop');
+    window.addEventListener('scroll',()=>{
+        _nav.classList.toggle('scrolled', window.scrollY>30);
+        _scrollBtn.classList.toggle('visible', window.scrollY>400);
+    });
+    _scrollBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+    /* ─── Auto-dismiss flash toasts ─── */
+    setTimeout(()=>{
+        document.querySelectorAll('.flash-toast').forEach(t=>{
+            t.style.transition='all 0.4s ease';
+            t.style.opacity='0'; t.style.transform='translateX(30px)';
+            setTimeout(()=>t.remove(),400);
+        });
+    },5000);
+</script>
+
+{% block extra_scripts %}{% endblock %}
+
+</body>
+</html>
